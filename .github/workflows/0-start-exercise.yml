@@ -18,7 +18,7 @@ jobs:
     if: |
       !github.event.repository.is_template
     name: Start Exercise
-    uses: skills/exercise-toolkit/.github/workflows/start-exercise.yml@v0.7.0
+    uses: skills/exercise-toolkit/.github/workflows/start-exercise.yml@main
     with:
       exercise-title: "Build Applications with GitHub Copilot Agent Mode"
       intro-message: |
@@ -30,9 +30,11 @@ jobs:
   post_next_step_content:
     name: Post next step content
     runs-on: ubuntu-latest
+    if: |
+      !github.event.repository.is_template
     needs: [start_exercise]
     env:
-      ISSUE_NUMBER: ${{ needs.start_exercise.outputs.issue-number }}
+      ISSUE_URL: ${{ needs.start_exercise.outputs.issue-url }}
       ISSUE_REPOSITORY: ${{ github.repository }}
 
     steps:
@@ -44,7 +46,12 @@ jobs:
         with:
           repository: skills/exercise-toolkit
           path: exercise-toolkit
-          ref: v0.7.0
+          ref: main
+
+      - name: Extract issue number
+        run: |
+          ISSUE_NUMBER=$(echo "${{ env.ISSUE_URL }}" | awk -F'/' '{print $NF}')
+          echo "ISSUE_NUMBER=$ISSUE_NUMBER" >> $GITHUB_ENV
 
       - name: Create comment - add step content
         uses: GrantBirki/comment@v2.1.1
